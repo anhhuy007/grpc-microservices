@@ -10,7 +10,7 @@ export class OrderController {
   private readonly service: OrderService;
 
   @GrpcMethod(ORDER_SERVICE_NAME, 'CreateOrder')
-  private async createOrder(data: CreateOrderRequestDto): Promise<CreateOrderResponse> {
+  public async createOrder(data: CreateOrderRequestDto): Promise<CreateOrderResponse> {
     return this.service.createOrder(data);
   }
 }

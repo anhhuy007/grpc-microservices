@@ -1,12 +1,13 @@
-import { Body, Controller, Inject, OnModuleInit, Post, Put } from '@nestjs/common';
+import { Body, Controller, Inject, OnModuleInit, Post } from '@nestjs/common';
 import {
   AUTH_SERVICE_NAME,
   AuthServiceClient,
   RegisterResponse,
+  LoginResponse,
 } from './auth.pb';
-import type { LoginRequest, LoginResponse, RegisterRequest } from './auth.pb';
+import type { LoginRequest, RegisterRequest } from './auth.pb';
 import type { ClientGrpc } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 @Controller('auth')
 export class AuthController implements OnModuleInit {
@@ -20,16 +21,16 @@ export class AuthController implements OnModuleInit {
   }
 
   @Post('register')
-  private async register(
+  public async register(
     @Body() body: RegisterRequest,
-  ): Promise<Observable<RegisterResponse>> {
-    return this.svc.register(body);
+  ): Promise<RegisterResponse> {
+    return firstValueFrom(this.svc.register(body));
   }
 
-  @Put('login')
-  private async login(
+  @Post('login')
+  public async login(
     @Body() body: LoginRequest,
-  ): Promise<Observable<LoginResponse>> {
-    return this.svc.login(body);
+  ): Promise<LoginResponse> {
+    return firstValueFrom(this.svc.login(body));
   }
 }

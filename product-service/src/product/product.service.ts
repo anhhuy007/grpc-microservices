@@ -55,7 +55,6 @@ export class ProductService {
 
   public async decreaseStock({
     id,
-    orderId,
   }: DecreaseStockRequestDto): Promise<DecreaseStockResponse> {
     const product: Product | null = await this.repository.findOne({
       select: ['id', 'stock'],
@@ -68,20 +67,7 @@ export class ProductService {
       return { error: ['Stock too low'], status: HttpStatus.CONFLICT };
     }
 
-    const isAlreadyDecreased: number = await this.decreaseLogRepository.count({
-      where: { orderId },
-    });
-
-    if (isAlreadyDecreased) {
-      // Idempotence
-      return {
-        error: ['Stock already decreased'],
-        status: HttpStatus.CONFLICT,
-      };
-    }
-
     await this.repository.update(product.id, { stock: product.stock - 1 });
-    await this.decreaseLogRepository.insert({ product, orderId });
 
     return { error: [], status: HttpStatus.OK };
   }
